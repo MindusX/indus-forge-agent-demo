@@ -52,6 +52,7 @@ jobs:
           mindus_api_key: ${{ secrets.MINDUS_API_KEY }}
 
           task: bug-fix
+          target_branch: test/mindus-forge-bug-detection
 
           prompt: >-
             Analyze pricings.py and test_pricing.py carefully.
