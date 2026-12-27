@@ -2,6 +2,10 @@ name: Mindus Forge Regression - Test Runner Error
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/mindus-forge-regression.yml'
 
 permissions:
   contents: read
