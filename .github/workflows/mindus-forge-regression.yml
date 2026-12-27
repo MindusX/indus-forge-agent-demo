@@ -1,5 +1,5 @@
 name: Mindus Forge Regression - Test Runner Error
-# Manual regression only: avoids spending API credits on ordinary workflow-file updates.
+# Offline regression: validates classification without calling the live AI provider or spending API credits.
 
 on:
   workflow_dispatch:
@@ -28,67 +28,23 @@ jobs:
           test "$(git branch --show-current)" = "test/mindus-forge-bug-detection"
           echo "Fixture branch verified."
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - name: Checkout Mindus Forge Action source
+        uses: actions/checkout@v6
         with:
-          python-version: "3.12"
+          repository: MindusX/mindus-forge-github-action
+          ref: fix/test-error-pr-draft
+          path: mindus-forge-action
+          fetch-depth: 1
 
-      - name: Install test dependencies
-        run: |
-          python -m pip install --upgrade pip
-          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
-          pip install pytest
-
-      - name: Run Mindus Forge with an intentional test-runner error
-        id: mindus-forge
-        uses: MindusX/mindus-forge-github-action@fix/test-error-pr-draft
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
         with:
-          mindus_api_key: ${{ secrets.MINDUS_API_KEY }}
-          task: bug-fix
-          target_branch: test/mindus-forge-bug-detection
-          prompt: >-
-            Inspect pricings.py and test_pricing.py. Correct the confirmed
-            discount calculation bug and empty-list average behavior. Make
-            only necessary changes, inspect the diff, and report accurately.
-            Do not claim the task is complete unless tests pass.
-          language: en
-          model: groq-gpt-oss-120b
-          max_iterations: 8
-          max_requests: 10
-          max_credits: 12
-          timeout_minutes: 15
-          review_level: comprehensive
-          run_tests: true
-          test_command: node -e "process.exit(127)"
-          create_pull_request: false
-          publish_comments: false
-          allow_sensitive_changes: false
-          allow_fork_review: false
-          output_format: markdown
-          report_to_mindus: false
+          node-version: "24"
 
-      - name: Assert test error is classified as incomplete
-        if: always() && steps.mindus-forge.outcome == 'success'
-        env:
-          STATUS: ${{ steps.mindus-forge.outputs.status }}
-          RESULT: ${{ steps.mindus-forge.outputs.outcome }}
-          TESTS: ${{ steps.mindus-forge.outputs.tests_status }}
-        run: |
-          echo "Action status: $STATUS"
-          echo "Action outcome: $RESULT"
-          echo "Test runner status: $TESTS"
-          test "$STATUS" = "partial"
-          test "$RESULT" = "incomplete"
-          test "$TESTS" = "error"
+      - name: Install action test dependencies
+        working-directory: mindus-forge-action
+        run: npm install --no-audit --no-fund
 
-      - name: Save regression diagnostics
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: mindus-forge-test-runner-regression-${{ github.run_id }}
-          path: |
-            ${{ steps.mindus-forge.outputs.report_path }}
-            ${{ steps.mindus-forge.outputs.patch_path }}
-            ${{ steps.mindus-forge.outputs.tests_log_path }}
-          if-no-files-found: warn
-          retention-days: 14
+      - name: Run offline regression suite
+        working-directory: mindus-forge-action
+        run: npm test
