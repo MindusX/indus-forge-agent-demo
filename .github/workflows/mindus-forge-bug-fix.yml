@@ -25,6 +25,17 @@ jobs:
           ref: test/mindus-forge-bug-detection
           fetch-depth: 0
 
+      - name: Verify target branch
+        run: |
+          expected_branch="test/mindus-forge-bug-detection"
+          actual_branch="$(git branch --show-current)"
+          if [ "$actual_branch" != "$expected_branch" ]; then
+            echo "ERROR: expected checkout on $expected_branch, got $actual_branch"
+            exit 1
+          fi
+          echo "Verified target branch: $actual_branch"
+          echo "Checkout commit: $(git rev-parse HEAD)"
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
