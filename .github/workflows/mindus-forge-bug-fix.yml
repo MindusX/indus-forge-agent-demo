@@ -1,4 +1,4 @@
-
+```yaml
 name: Mindus Forge AI Bug Fix
 
 on:
@@ -9,17 +9,45 @@ permissions:
   pull-requests: write
   issues: write
 
+concurrency:
+  group: mindus-forge-bug-fix
+  cancel-in-progress: false
+
 jobs:
   mindus-forge-bug-fix:
+    name: Mindus Forge AI Bug Fix
     runs-on: ubuntu-latest
+    timeout-minutes: 25
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
         with:
           ref: test/mindus-forge-bug-detection
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then
+            pip install -r requirements.txt
+          fi
+          pip install pytest
+
+      - name: Verify repository files
+        run: |
+          echo "===== PROJECT FILES ====="
+          ls -la
+          echo "===== PYTHON FILES ====="
+          find . -maxdepth 2 -name "*.py" -type f
 
       - name: Mindus Forge Bug Fix Agent
+        id: mindus-forge
         uses: MindusX/mindus-forge-github-action@v1
         with:
           mindus_api_key: ${{ secrets.MINDUS_API_KEY }}
@@ -27,28 +55,58 @@ jobs:
           task: bug-fix
 
           prompt: >-
-            Analyze pricings.py and test_pricing.py.
-            Identify and fix all confirmed bugs.
-            Correct the discount calculation so that
-            a 20 percent discount on 100 returns 80.
-            Handle empty price lists safely so that
-            calculate_average([]) returns 0.
-            Fix the module import mismatch between
-            pricings.py and test_pricing.py.
-            Preserve the existing intended behavior.
-            Make only the necessary changes.
-            Explain every correction.
+            Analyze pricings.py and test_pricing.py carefully.
+            Identify all confirmed bugs before making changes.
+
+            Required corrections:
+
+            1. Fix the discount calculation.
+               A 20 percent discount on 100 must return 80.
+
+            2. Handle empty price lists safely.
+               calculate_average([]) must return 0.
+
+            3. Fix the module import mismatch between
+               pricings.py and test_pricing.py.
+
+            4. Inspect related functions and tests for
+               additional confirmed defects.
+
+            5. Preserve existing intended behavior and
+               backward compatibility.
+
+            6. Modify only files necessary to fix the bugs.
+
+            7. Read large files completely using pagination.
+               Do not silently truncate file contents.
+
+            8. After modifications, inspect the complete diff.
+
+            9. Execute the project tests and fix failures
+               caused by your changes.
+
+            10. Never overwrite unrelated changes on main.
+                If a branch conflict is detected, stop safely
+                and report the conflicting files.
+
+            11. Explain every correction and report
+                the tests executed and their results.
+
+            Do not claim completion if tests have not passed.
 
           language: en
-          model: auto
-          max_iterations: 8
-          max_requests: 10
+          model: groq-gpt-oss-120b
+
+          max_iterations: 12
+          max_requests: 15
           max_credits: 20
-          timeout_minutes: 15
+          timeout_minutes: 20
 
-          review_level: standard
+          review_level: comprehensive
 
-          run_tests: false
+          run_tests: true
+          test_command: python -m pytest -q
+
           create_pull_request: true
           publish_comments: true
 
