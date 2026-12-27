@@ -70,8 +70,8 @@ jobs:
           target_branch: test/mindus-forge-bug-detection
 
           prompt: >-
-            Analyze pricings.py and test_pricing.py carefully.
-            Identify all confirmed bugs before making changes.
+            Analyze pricing.py and test_pricing.py carefully. The tests import from pricing, so pricing.py is the module under test.
+            Treat pricings.py as an unreferenced duplicate: do not modify it unless repository references prove it is required.
 
             Required corrections:
 
@@ -81,8 +81,7 @@ jobs:
             2. Handle empty price lists safely.
                calculate_average([]) must return 0.
 
-            3. Fix the module import mismatch between
-               pricings.py and test_pricing.py.
+            3. Verify that test_pricing.py imports the intended pricing.py module; do not introduce or rename modules unnecessarily.
 
             4. Inspect related functions and tests for
                additional confirmed defects.
