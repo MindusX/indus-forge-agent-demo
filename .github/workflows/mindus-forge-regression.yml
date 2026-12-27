@@ -1,4 +1,5 @@
 name: Mindus Forge Regression - Test Runner Error
+# Triggered on updates to this regression workflow and manually when needed.
 
 on:
   workflow_dispatch:
