@@ -58,7 +58,7 @@ jobs:
 
       - name: Mindus Forge Bug Fix Agent
         id: mindus-forge
-        uses: MindusX/mindus-forge-github-action@v1
+        uses: MindusX/mindus-forge-github-action@v1.1.0
         with:
           mindus_api_key: ${{ secrets.MINDUS_API_KEY }}
 
