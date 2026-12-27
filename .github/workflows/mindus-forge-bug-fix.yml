@@ -96,7 +96,7 @@ jobs:
             9. Execute the project tests and fix failures
                caused by your changes.
 
-            10. Never overwrite unrelated changes on main.
+            10. Never overwrite unrelated changes on the target branch.
                 If a branch conflict is detected, stop safely
                 and report the conflicting files.
 
@@ -126,3 +126,15 @@ jobs:
 
           output_format: markdown
           report_to_mindus: true
+
+      - name: Save Mindus Forge diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mindus-forge-report-${{ github.run_id }}
+          path: |
+            ${{ steps.mindus-forge.outputs.report_path }}
+            ${{ steps.mindus-forge.outputs.patch_path }}
+            ${{ steps.mindus-forge.outputs.tests_log_path }}
+          if-no-files-found: warn
+          retention-days: 14
