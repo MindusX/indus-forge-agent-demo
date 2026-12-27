@@ -22,7 +22,7 @@ jobs:
         with:
           mindus_api_key: ${{ secrets.MINDUS_API_KEY }}
           task: bug-fix
-          prompt: >-
+          custom_instructions: >-
             Analyze pricings.py and test_pricing.py.
             Fix the incorrect discount calculation,
             handle empty price lists safely,
