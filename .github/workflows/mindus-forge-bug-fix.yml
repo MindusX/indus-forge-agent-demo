@@ -16,21 +16,44 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
+        with:
+          ref: test/mindus-forge-bug-detection
 
       - name: Mindus Forge Bug Fix Agent
         uses: MindusX/mindus-forge-github-action@v1
         with:
           mindus_api_key: ${{ secrets.MINDUS_API_KEY }}
+
           task: bug-fix
-          custom_instructions: >-
+
+          prompt: >-
             Analyze pricings.py and test_pricing.py.
-            Fix the incorrect discount calculation,
-            handle empty price lists safely,
-            and correct the module import mismatch.
-            Preserve the intended behavior of the tests.
+            Identify and fix all confirmed bugs.
+            Correct the discount calculation so that
+            a 20 percent discount on 100 returns 80.
+            Handle empty price lists safely so that
+            calculate_average([]) returns 0.
+            Fix the module import mismatch between
+            pricings.py and test_pricing.py.
+            Preserve the existing intended behavior.
             Make only the necessary changes.
+            Explain every correction.
+
           language: en
+          model: auto
           max_iterations: 8
           max_requests: 10
-          create_pull_request: true
+          max_credits: 20
+          timeout_minutes: 15
+
+          review_level: standard
+
           run_tests: false
+          create_pull_request: true
+          publish_comments: true
+
+          allow_sensitive_changes: false
+          allow_fork_review: false
+
+          output_format: markdown
+          report_to_mindus: true
