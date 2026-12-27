@@ -2,6 +2,10 @@ name: Mindus Forge Regression - Test Runner Error
 # Offline regression: validates classification without calling the live AI provider or spending API credits.
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/mindus-forge-regression.yml
   workflow_dispatch:
 
 permissions:
