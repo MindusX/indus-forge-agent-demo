@@ -12,3 +12,8 @@ def test_average():
 
 def test_empty_average():
     assert calculate_average([]) == 0
+
+
+def test_discount_boundaries():
+    assert calculate_discount(100, 0) == 100
+    assert calculate_discount(100, 100) == 0
