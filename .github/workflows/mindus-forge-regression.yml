@@ -1,12 +1,8 @@
 name: Mindus Forge Regression - Test Runner Error
-# Triggered on updates to this regression workflow and manually when needed.
+# Manual regression only: avoids spending API credits on ordinary workflow-file updates.
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/mindus-forge-regression.yml'
 
 permissions:
   contents: read
