@@ -2,10 +2,9 @@ name: Mindus Forge AI Bug Fix
 
 on:
   workflow_dispatch:
-  workflow_run:
-    workflows: ["Mindus Forge AI Code Review"]
-    types: [completed]
+  pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened]
 
 permissions:
   contents: write
@@ -18,7 +17,7 @@ concurrency:
 
 jobs:
   mindus-forge-bug-fix:
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'test/mindus-forge-bug-detection') }}
     name: Mindus Forge AI Bug Fix
     runs-on: ubuntu-latest
     timeout-minutes: 25
