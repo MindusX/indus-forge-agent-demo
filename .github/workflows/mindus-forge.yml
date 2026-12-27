@@ -1,0 +1,33 @@
+
+name: Mindus Forge AI Code Review
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  mindus-forge:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Mindus Forge Agent
+        uses: MindusX/mindus-forge-github-action@v1
+        with:
+          mindus_api_key: ${{ secrets.MINDUS_API_KEY }}
+          task: code-review
+          language: en
+          review_level: standard
+          publish_comments: true
