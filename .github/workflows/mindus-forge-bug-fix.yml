@@ -2,6 +2,10 @@ name: Mindus Forge AI Bug Fix
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/mindus-forge-bug-fix.yml
 
 permissions:
   contents: write
@@ -58,7 +62,7 @@ jobs:
 
       - name: Mindus Forge Bug Fix Agent
         id: mindus-forge
-        uses: MindusX/mindus-forge-github-action@v1.1.0
+        uses: MindusX/mindus-forge-github-action@51d8ac188a4493e9ccfd36b4970d2658b38db8bd
         with:
           mindus_api_key: ${{ secrets.MINDUS_API_KEY }}
 
