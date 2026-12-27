@@ -1,0 +1,36 @@
+
+name: Mindus Forge AI Bug Fix
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  mindus-forge-bug-fix:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Mindus Forge Bug Fix Agent
+        uses: MindusX/mindus-forge-github-action@v1
+        with:
+          mindus_api_key: ${{ secrets.MINDUS_API_KEY }}
+          task: bug-fix
+          prompt: >-
+            Analyze pricings.py and test_pricing.py.
+            Fix the incorrect discount calculation,
+            handle empty price lists safely,
+            and correct the module import mismatch.
+            Preserve the intended behavior of the tests.
+            Make only the necessary changes.
+          language: en
+          max_iterations: 8
+          max_requests: 10
+          create_pull_request: true
+          run_tests: false
